@@ -1,0 +1,19 @@
+{
+  "flows": [
+    { "channel": "Meta", "first_screen": "What’s your gender?", "headline": "Julia, your plan to 62 kg is ready", "paywall_opens_on": "12 Months", "note": "the loader and paywall name 70 kg → 62 kg and the week she gets there" },
+    { "channel": "AdMob", "first_screen": "What’s your gender?", "headline": "Sara, your 12-week plan to get toned is ready", "paywall_opens_on": "12 Months", "note": "the paywall chip names her focus areas: Flat Belly & Firm Butt" },
+    { "channel": "Apple Ads", "term": "kettlebell", "first_screen": "What’s your gender?", "headline": "Mark, your plan to 80 kg is ready", "paywall_opens_on": "12 Months", "note": "the plan and paywall say kettlebell workouts are in it" }
+  ],
+  "prices": { "monthly": "$14.99", "quarterly": "$34.99", "yearly": "$69.99", "trial": "none", "source": "US App Store listing, In-App Purchases" },
+  "today": { "text": "every install answers the same 51 screens, then meets one “Smarter workouts. Better results!” paywall after a rating prompt and Sign Up", "source": "audit_frames" },
+  "asks": ["What’s your gender?", "How old are you?", "How tall are you?", "What’s your weight?", "What’s your goal?", "What’s your target weight?"],
+  "paywall": { "headline": "Smarter workouts. Better results!", "uses_answers": false },
+  "rebuild": "Sign Up moves after the purchase and the paywall names the goal, weights and date the quiz already worked out",
+  "ideas": [
+    { "n": 1, "title": "Move Sign Up to after the purchase", "screen": "Your plan is ready!", "outcome": "CR +8% · ARPU +17%" },
+    { "n": 2, "title": "Name their goal in the paywall headline", "screen": "Paywall", "outcome": "CR +15–20%" },
+    { "n": 3, "title": "Ask for reminders and Apple Health inside the app", "screen": "My Plan", "outcome": "CR +10–15%" },
+    { "n": 4, "title": "Make the loader read their answers back", "screen": "Loader", "outcome": "CR +10–15%" },
+    { "n": 5, "title": "Put the plans next to your reviews", "screen": "Paywall", "outcome": "CR +10–15%" }
+  ]
+}

@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="color-scheme" content="light">
+<title>Growth Audit — Fitify</title>
+<meta name="description" content="Fitify asks every new user 51 questions, then shows everyone the same paywall. Here is a first launch whose paywall names the goal they typed, built in Fitify's own design.">
+<link rel="icon" href="img/icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Shell: white, Fitify ink, one soft lavender-grey surface (their #F4F3F8) and one accent: Fitify blue.
+   Phone: Fitify's own #F4F3F8 page, white cards, lime Continue, blue highlight. */
+:root{
+  color-scheme:only light;
+  --ink:#111216; --ink-soft:#24252B; --muted:rgba(17,18,22,.6); --faint:rgba(17,18,22,.22); --line:rgba(17,18,22,.09);
+  --soft:#FAFAFC; --cream:#F4F3F8; --cream2:#E9E8EF; --white:#FFFFFF;
+  --gold:#2B7FF0; --gold-lift:#1D63C4; --gold-soft:#DDEBFF; --navy:#0B1733;
+  --mark:linear-gradient(transparent 60%,rgba(43,127,240,.28) 60%);
+  --f:'Inter',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --fp:-apple-system,'SF Pro Display','Inter',system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{font-family:var(--f);color:var(--ink-soft);background:var(--white);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+img,video{display:block}
+em.g{font-style:normal;background:var(--mark);padding:0 2px}
+.hero em.g{background:none;color:#8FC1FF}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+@media(max-width:700px){.wrap{padding:0 16px}}
+
+/* ---- top bar ---- */
+.nav{position:sticky;top:0;z-index:50;padding:12px 12px 0}
+.nav-in{max-width:1200px;margin:0 auto;padding:0 10px 0 22px;height:60px;display:flex;align-items:center;gap:14px;background:rgba(244,243,248,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;box-shadow:0 1px 0 var(--line)}
+@media(max-width:700px){.nav-in{padding:0 8px 0 16px;gap:8px}}
+.logo{font:900 24px/1 var(--f);letter-spacing:-.04em;color:var(--ink);flex:none;text-decoration:none}
+.nav-in .sep{width:1px;height:20px;background:var(--faint)}
+.nav-in .lbl{font-size:14px;color:var(--muted);white-space:nowrap}
+@media(max-width:700px){.nav-in .sep,.nav-in .lbl{display:none}}
+.tabs{margin-left:auto;display:flex;gap:2px}
+.tabs button{height:40px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:500;color:var(--muted)}
+@media(max-width:400px){.tabs button{padding:0 11px;font-size:14px}}
+.tabs button.on{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(17,18,22,.1)}
+.demo{height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;text-decoration:none;white-space:nowrap}
+.demo:hover{background:#000}
+@media(max-width:560px){.nav .demo{display:none}}
+.view{display:none}.view.on{display:block}
+
+/* ======================= OVERVIEW ======================= */
+.navy-bg{background:radial-gradient(120% 90% at 85% 10%,#1B3E86 0%,#0B1733 55%,#070F22 100%)}
+.hero-frame{margin:-72px 12px 0;border-radius:20px;overflow:hidden;position:relative;color:#fff;min-height:720px;display:flex;align-items:flex-end}
+.hero-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,15,34,.92) 0%,rgba(7,15,34,.55) 55%,rgba(7,15,34,.05) 100%);pointer-events:none}
+.bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bubbles span{position:absolute;bottom:-120px;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);display:grid;place-items:center;font:800 22px/1 var(--fp);color:rgba(255,255,255,.2);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-1000px)}}
+@media(prefers-reduced-motion:reduce){.bubbles span{animation:none;bottom:auto}}
+.hero-in{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:end;padding-top:150px;padding-bottom:56px}
+@media(max-width:900px){.hero-frame{min-height:0}.hero-in{grid-template-columns:1fr;padding-top:120px;padding-bottom:36px}}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:500}
+.hero h1{font-size:clamp(38px,5.2vw,68px);line-height:1.04;font-weight:600;letter-spacing:-.03em;margin-top:16px;max-width:820px}
+.hero .lead{font-size:clamp(17px,1.7vw,19px);line-height:1.55;margin-top:20px;max-width:660px;color:rgba(255,255,255,.86)}
+.cta-row{display:flex;gap:10px;align-items:center;margin-top:28px;flex-wrap:wrap}
+.btn-w{height:50px;padding:0 24px;border-radius:999px;background:#fff;color:var(--ink);font-size:17px;font-weight:500;display:inline-flex;align-items:center;gap:10px}
+.btn-w:hover{background:var(--cream)}
+.btn-o{height:50px;padding:0 22px;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:17px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn-o:hover{background:rgba(255,255,255,.24)}
+.byline{margin-top:16px;font-size:14px;color:rgba(255,255,255,.66)}
+.fan{position:relative;height:400px}
+.fan img{position:absolute;width:176px;aspect-ratio:274/580;object-fit:cover;object-position:top;border-radius:18px;border:4px solid #1d2438;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.fan .j{width:84px;height:84px;border-radius:22px;border:0;aspect-ratio:auto;left:40%;bottom:0;z-index:4}
+@media(max-width:900px){.fan{height:280px}.fan img{width:122px;border-width:3px;border-radius:13px}.fan .j{width:62px;height:62px;border-radius:16px}}
+
+.stats{margin:12px 12px 0;border-radius:20px;background:var(--cream)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:30px 18px;text-align:center;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+.stat b i{font-style:normal;color:var(--gold)}
+.stat span{display:block;font-size:14px;color:var(--muted);margin-top:6px;line-height:1.35}
+@media(max-width:800px){.stats .wrap{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0}.stat{border-top:1px solid var(--line)}.stat:nth-child(-n+2){border-top:0}}
+
+.sec{padding:96px 0}
+@media(max-width:700px){.sec{padding:64px 0}}
+.sec-h{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:600;letter-spacing:-.03em;max-width:880px;color:var(--ink)}
+.sec-h b{font-weight:600;color:var(--muted)}
+.sec-p{font-size:18px;line-height:1.6;color:var(--muted);margin-top:18px;max-width:780px}
+.kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:14px}
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+.flowp{margin-top:26px;display:flex;flex-direction:column;gap:10px}
+.flowp div{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink-soft);line-height:1.45}
+.flowp i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:12px;margin-top:1px}
+.flowp b{font-weight:600;color:var(--ink)}
+.flowp .k2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-top:8px}
+.note{background:var(--cream);border-radius:16px;padding:22px 24px}
+.note h4{font-size:17px;font-weight:600;color:var(--ink);margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.note h4 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px}
+.note p{font-size:15px;color:var(--muted);line-height:1.55}
+.note+.note{margin-top:10px}
+
+/* your ads */
+.lib{background:var(--cream);border-radius:20px;padding:32px;margin-top:20px;display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:start}
+.lib:first-of-type{margin-top:44px}
+@media(max-width:900px){.lib{grid-template-columns:1fr;padding:16px}}
+.vid{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:9/16;max-width:300px}
+.vid video,.vid>img{width:100%;height:100%;object-fit:cover}
+.vid .tag{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.94);color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.06em;padding:5px 10px;border-radius:999px;display:flex;gap:6px;align-items:center}
+.vid .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#34A853)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;max-width:300px}
+.strip.s3{grid-template-columns:repeat(3,1fr)}
+.strip img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px}
+.adb .hook{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
+.adb .hook small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:4px}
+.adb .meta{font-size:13.5px;color:var(--muted);margin-top:10px}
+.adb dl{margin-top:8px;font-size:15px;line-height:1.5}
+.adb dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:14px;font-weight:600}
+.adb dd{color:var(--ink-soft)}
+.adb .go{margin-top:20px}
+.adb .go button{height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:500}
+.lib-foot{margin-top:16px;font-size:14px;color:var(--muted);line-height:1.55;max-width:880px}
+
+/* the five ideas */
+.list{margin-top:40px;display:flex;flex-direction:column;max-width:980px;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:26px 6px;cursor:pointer;border-bottom:1px solid var(--line);transition:background .2s}
+.it:hover{background:var(--soft)}
+@media(max-width:600px){.it{grid-template-columns:40px 1fr;gap:10px}}
+.it .em{font-size:22px;font-weight:600;color:var(--muted);letter-spacing:-.02em;padding-top:2px}
+.it h3{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
+.it p{font-size:15.5px;color:var(--muted);margin-top:6px;line-height:1.55;max-width:780px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;flex-wrap:wrap}
+.out{display:inline-flex;align-items:baseline;gap:8px;background:var(--gold-soft);color:#0F4A9C;padding:5px 12px;border-radius:999px;font-weight:600;font-size:14.5px}
+.out small{font-weight:400;font-size:12.5px}
+.see{font-size:14.5px;color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}
+
+/* the outcome */
+.outc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
+@media(max-width:860px){.outc{grid-template-columns:1fr}}
+.osh{position:relative;overflow:hidden;color:#fff;border-radius:20px;padding:36px 32px;display:flex;flex-direction:column;justify-content:flex-end;min-height:440px}
+.osh>img{position:absolute;right:-10px;top:20px;height:78%;opacity:.95}
+.osh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,15,34,.97) 38%,rgba(7,15,34,.1) 85%)}
+.osh>*:not(img){position:relative;z-index:2}
+.osh .k{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.osh h3{font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:8px;line-height:1.15;max-width:460px}
+.osh .nums{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.osh .nums div{background:rgba(255,255,255,.1);border-radius:16px;padding:14px 20px;min-width:130px}
+.osh .nums b{display:block;font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1;color:#8FC1FF}
+.osh .nums span{font-size:13.5px;color:rgba(255,255,255,.8)}
+.osh .cap{font-size:14.5px;color:rgba(255,255,255,.78);margin-top:18px;line-height:1.5;max-width:470px}
+.dos{display:flex;flex-direction:column;gap:12px}
+.do{background:var(--cream);border-radius:20px;padding:24px 26px;flex:1}
+.do .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:6px}
+.do h4{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.do p{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.55}
+.endcta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:40px}
+.btn-k{height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff;font-size:17px;font-weight:500;display:inline-flex;align-items:center}
+.btn-k:hover{background:#000}
+.btn-l{height:52px;padding:0 24px;border-radius:999px;background:var(--cream);color:var(--ink);font-size:17px;font-weight:500;display:inline-flex;align-items:center;text-decoration:none}
+.foot{font-size:13px;color:var(--muted);line-height:1.6;padding:30px 0 60px;border-top:1px solid var(--line);margin-top:36px}
+
+/* ======================= PROTOTYPE VIEW ======================= */
+.pwv{padding-top:48px;padding-bottom:70px}
+.pwv h1{font-size:clamp(34px,4.6vw,56px);font-weight:600;line-height:1.04;letter-spacing:-.03em;color:var(--ink)}
+.pwv h1 b{font-weight:600;color:var(--muted)}
+.pwv .sub{font-size:18px;color:var(--muted);margin-top:14px;max-width:820px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.seg{display:inline-flex;background:var(--cream);border-radius:999px;padding:3px}
+.seg button{height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(17,18,22,.12)}
+.wt{height:42px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.wt.on{background:var(--gold);color:#fff}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.steps button{height:44px;padding:0 16px;border-radius:999px;background:var(--cream);font-size:15px;font-weight:500;color:var(--ink-soft);transition:all .15s}
+.steps button:hover{background:var(--cream2)}
+.steps button.on{background:var(--ink);color:#fff}
+.steps button.td{background:#fff;box-shadow:inset 0 0 0 1.5px var(--faint);color:var(--muted)}
+.steps button.td.on{background:var(--muted);color:#fff;box-shadow:none}
+.stcap{margin-top:14px;font-size:15.5px;color:var(--muted);min-height:24px;max-width:920px}
+.stcap b{font-weight:600;color:var(--ink)}
+.dcap{margin-top:14px;height:0;overflow:hidden;transition:height .25s}
+.dcap.on{height:58px}
+.dcap-in{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:16px;padding:0 18px;height:58px;font-size:15px}
+.dcap-in .pr{flex:none;width:120px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.dcap-in .pr i{display:block;height:100%;width:0;background:#8FC1FF}
+.dcap-in span{flex:1}
+@media(max-width:600px){.dcap.on{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;margin:0}}
+.trio{display:flex;gap:28px;justify-content:center;margin-top:26px;--sc:.8}
+@media(max-width:899px){.trio{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 14px;margin-left:-16px;margin-right:-16px;gap:16px}}
+.tcol{flex:none;display:flex;flex-direction:column;align-items:center;scroll-snap-align:center}
+.apill{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 6px;border-radius:999px;background:var(--cream);font-size:13.5px;font-weight:500;color:var(--ink-soft);margin-bottom:14px;max-width:calc(390px * var(--sc) + 20px);white-space:nowrap;overflow:hidden}
+.apill .mt{height:24px;padding:0 9px;border-radius:99px;background:var(--ink);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;flex:none}
+.apill .tx{overflow:hidden;text-overflow:ellipsis}
+.pbox{width:calc(390px * var(--sc));height:calc(844px * var(--sc));position:relative}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(var(--sc));transform-origin:0 0;border-radius:58px;background:#0c0c0c;padding:12px;box-shadow:0 30px 60px rgba(17,18,22,.22),0 0 0 2px #2c2c2c inset}
+.tcol.ring .phone{box-shadow:0 30px 60px rgba(17,18,22,.22),0 0 0 6px var(--ring)}
+.tlab{margin-top:16px;text-align:center;max-width:calc(390px * var(--sc) + 10px)}
+.tlab b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600}
+.tlab span{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+.finger{position:absolute;z-index:30;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(17,18,22,.35),0 6px 18px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:left .38s var(--ease),top .38s var(--ease),transform .12s,opacity .2s}
+.finger.on{opacity:1}.finger.press{transform:scale(.72)}
+
+/* ---- inside the phone: Fitify, as the app ships ---- */
+.scr{position:absolute;inset:12px;border-radius:46px;overflow:hidden;color-scheme:only light;
+  --x-bg:#F4F3F8; --x-card:#FFFFFF; --x-ink:#111216; --x-ink2:rgba(17,18,22,.75); --x-mute:rgba(17,18,22,.5); --x-line:rgba(17,18,22,.08); --x-pill:#E8E7EE; --x-blue:#2B7FF0; --x-lime:#8EF23C; --x-bub:#E9E8EE; --x-dot:#111216;
+  background:var(--x-bg);color:var(--x-ink);font-family:var(--fp);display:flex;flex-direction:column}
+.phone.dk .scr{--x-bg:#0F1014; --x-card:#1C1D23; --x-ink:#FFFFFF; --x-ink2:rgba(255,255,255,.78); --x-mute:rgba(255,255,255,.5); --x-line:rgba(255,255,255,.09); --x-pill:#2A2B33; --x-blue:#4C95FF; --x-bub:#24252C; --x-dot:#FFFFFF}
+.sb{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 36px;font-size:15px;font-weight:600;font-family:-apple-system,sans-serif;position:relative;z-index:6;color:var(--x-ink)}
+.sb.w{color:#fff}
+.sb .isl{position:absolute;left:50%;top:11px;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px}
+.sb .ic{display:flex;gap:5px;align-items:center}
+.scr-top{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative;z-index:5}
+.x-back{width:36px;height:36px;border-radius:50%;background:var(--x-pill);display:grid;place-items:center;color:var(--x-ink)}
+.x-back svg{width:18px;height:18px}
+.x-ring{width:30px;height:30px}
+.x-ring circle{fill:none;stroke-width:3}
+.scr-top .ttl{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:700;pointer-events:none}
+.scr-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative;padding:0 20px 18px}
+.scr-body::-webkit-scrollbar{display:none}
+.scr-body.col{display:flex;flex-direction:column}
+.scr-foot{flex:none;padding:12px 20px 30px;position:relative;z-index:4;background:var(--x-bg)}
+.scr-foot.sep{box-shadow:0 -1px 0 var(--x-line)}
+.x-btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:999px;background:var(--x-lime);color:#111216;font:700 16.5px/1 var(--fp)}
+.x-btn[disabled]{opacity:.4;cursor:default}
+.x-h{font:800 27px/1.18 var(--fp);letter-spacing:-.02em;margin-top:8px}
+.x-h em{font-style:normal;color:var(--x-blue)}
+.x-h .gr{display:block;color:var(--x-mute);font-weight:700;font-size:21px;margin-bottom:2px}
+.x-sub{font-size:14px;line-height:1.5;color:var(--x-ink2);margin-top:8px}
+.x-sub em{font-style:normal;color:var(--x-blue)}
+.x-opt{position:relative;display:flex;align-items:center;width:100%;min-height:62px;background:var(--x-card);border-radius:12px;padding:0 18px;margin-top:10px;font:700 15px/1.2 var(--fp);color:var(--x-ink);text-align:left;overflow:hidden;border:2px solid transparent;transition:transform .12s}
+.x-opt:active{transform:scale(.98)}
+.x-opt.img{height:96px}
+.x-opt img{position:absolute;right:0;bottom:0;height:100%;width:auto}
+.x-opt.on{border-color:var(--x-blue)}
+.x-seg{display:inline-flex;background:var(--x-pill);border-radius:999px;padding:3px;margin:0 auto}
+.x-seg button{height:32px;width:58px;border-radius:999px;font:700 13px/1 var(--fp);color:var(--x-ink2)}
+.x-seg button.on{background:var(--x-card);color:var(--x-ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.toast{position:absolute;left:50%;bottom:130px;transform:translateX(-50%) translateY(10px);background:rgba(17,18,22,.92);color:#fff;font:600 13px/1.3 var(--f);padding:10px 15px;border-radius:999px;opacity:0;transition:all .25s;pointer-events:none;z-index:40;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.pulse{animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(43,127,240,.95)}100%{box-shadow:0 0 0 16px rgba(43,127,240,0)}}
+.fromad{display:inline-flex;gap:7px;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:rgba(43,127,240,.12);color:var(--x-blue);font:700 12px/1 var(--fp);margin-top:6px}
+
+/* where the install comes from */
+.fbk{position:absolute;inset:0;background:#F0F2F5;color:#050505;font-family:-apple-system,Helvetica,Arial,sans-serif;display:flex;flex-direction:column}
+.fbk .fbar{margin-top:50px;height:48px;background:#fff;display:flex;align-items:center;padding:0 14px;font:800 26px/1 Helvetica,Arial,sans-serif;color:#0866FF;letter-spacing:-.04em}
+.fbk .post{background:#fff;margin-top:8px}
+.fbk .ph{display:flex;gap:10px;align-items:center;padding:12px 14px}
+.fbk .ph img{width:40px;height:40px;border-radius:50%}
+.fbk .ph b{display:block;font-size:15px}.fbk .ph small{font-size:12.5px;color:#65676B}
+.fbk .pt{padding:0 14px 10px;font-size:14px;line-height:1.38}
+.fbk .pimg{width:100%;aspect-ratio:1;object-fit:cover;object-position:center 28%}
+.fbk .cta{display:flex;align-items:center;justify-content:space-between;background:#F0F2F5;padding:10px 14px}
+.fbk .cta small{display:block;font-size:11.5px;color:#65676B}.fbk .cta b{font-size:15px}
+.fbk .cta button{height:36px;padding:0 14px;border-radius:6px;background:#E4E6EB;font-weight:700;font-size:14px}
+.amb{position:absolute;inset:0;background:#000;color:#fff;font-family:-apple-system,Roboto,sans-serif}
+.amb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.amb .adl{position:absolute;top:58px;left:16px;font-size:11px;font-weight:700;background:#FBBC04;color:#111;padding:3px 7px;border-radius:4px}
+.amb .skip{position:absolute;top:56px;right:16px;font-size:12px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:999px}
+.amb .bot{position:absolute;left:12px;right:12px;bottom:34px;background:rgba(255,255,255,.96);color:#111;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center}
+.amb .bot img{width:52px;height:52px;border-radius:12px}
+.amb .bot b{display:block;font-size:15px}.amb .bot small{display:block;font-size:12px;color:#5f6368;margin-top:2px}
+.amb .bot button{margin-left:auto;height:38px;padding:0 18px;border-radius:999px;background:#1A73E8;color:#fff;font-weight:600;font-size:14px}
+.aps{padding:0 16px}
+.aps .srch{height:40px;border-radius:12px;background:var(--x-pill);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:16px;color:var(--x-ink);margin-top:6px}
+.aps .srch svg{width:17px;height:17px;color:var(--x-mute)}
+.aps .res{display:flex;gap:12px;align-items:center;margin-top:18px}
+.aps .res img{width:62px;height:62px;border-radius:14px}
+.aps .res b{display:block;font-size:16px}.aps .res small{display:block;font-size:13px;color:var(--x-mute)}
+.aps .res .adt{display:inline-block;font-size:10.5px;font-weight:700;background:#0A84FF;color:#fff;border-radius:4px;padding:1px 5px;margin-right:4px}
+.aps .get{margin-left:auto;height:32px;padding:0 20px;border-radius:999px;background:var(--x-pill);color:#0A84FF;font-weight:700;font-size:15px}
+.aps .rate{font-size:12.5px;color:var(--x-mute);margin-top:3px}
+.aps .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.aps .shots img{width:100%;aspect-ratio:274/580;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--x-line)}
+
+/* gender + system dialog */
+.gnd .x-opt.img{height:100px}
+.gnd .foot2{text-align:center;font-size:13px;color:var(--x-mute)}
+.gnd .login{display:inline-flex;height:36px;padding:0 18px;border-radius:999px;background:var(--x-ink);color:var(--x-bg);font:700 13px/1 var(--fp);align-items:center;margin-top:8px}
+.sys{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;font-family:-apple-system,sans-serif}
+.sys-in{width:270px;border-radius:14px;background:rgba(242,242,247,.97);color:#000;text-align:center;overflow:hidden}
+.phone.dk .sys-in{background:rgba(44,44,46,.97);color:#fff}
+.sys-in h5{font-size:17px;font-weight:600;line-height:1.3;padding:18px 16px 0}
+.sys-in p{font-size:13px;line-height:1.4;padding:4px 16px 16px}
+.sys-in button{display:block;width:100%;height:44px;border-top:.5px solid rgba(60,60,67,.29);font-size:17px;color:#0A84FF}
+
+/* weight wheel */
+.wh{position:relative;height:330px;margin-top:14px}
+.wh-col{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wh-col::-webkit-scrollbar{display:none}
+.wh-col .sp{height:132px}
+.wh-col .v{height:66px;display:flex;align-items:center;justify-content:center;font:800 40px/1 var(--fp);color:var(--x-ink);opacity:.22;scroll-snap-align:center;transition:opacity .12s,font-size .12s}
+.wh-col .v.on{opacity:1;font-size:64px}
+.unit{text-align:center;margin-top:4px}
+.bmi{font-size:13.5px;line-height:1.5;color:var(--x-ink2);margin-top:18px}
+.bmi em{font-style:normal;color:var(--x-blue)}
+/* target stepper */
+.stp{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:60px}
+.stp button{width:46px;height:46px;border-radius:50%;background:var(--x-pill);font:500 26px/1 var(--fp);color:var(--x-ink)}
+.stp b{font:800 64px/1 var(--fp);letter-spacing:-.02em;min-width:110px;text-align:center}
+/* realistic: dot columns */
+.dotc{display:flex;justify-content:center;gap:46px;margin-top:30px;align-items:flex-end}
+.dotc .cc{display:flex;flex-direction:column;align-items:center}
+.dotc .tg{font:700 14px/1 var(--fp);padding:7px 11px;border-radius:999px;background:var(--x-card);margin-bottom:12px}
+.dotc .tg.b{background:var(--x-blue);color:#fff}
+.dotc .dd{display:grid;grid-template-columns:repeat(6,8px);gap:6px}
+.dotc .dd i{width:8px;height:8px;border-radius:50%;background:var(--x-dot)}
+.dotc .dd.b i{background:var(--x-blue)}
+.dotc small{font-size:12.5px;color:var(--x-mute);margin-top:10px}
+
+/* loader */
+.ld{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 6px 10px}
+.ldr{position:relative;width:150px;height:150px}
+.ldr svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ldr circle{fill:none;stroke-width:9}
+.ldr b{position:absolute;inset:0;display:grid;place-items:center;font:700 26px/1 var(--fp)}
+.ld h4{font-size:15px;font-weight:600;margin-top:12px}
+.ld-list{width:100%;margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.ld-list div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35;color:var(--x-mute);background:var(--x-card);border-radius:12px;padding:10px 12px;transition:color .3s}
+.ld-list div.ok{color:var(--x-ink)}
+.ld-list .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--x-pill);display:grid;place-items:center}
+.ld-list div.ok .ck{background:var(--x-blue);border-color:var(--x-blue)}
+.ld-list .ck svg{width:12px;height:12px;stroke:#fff;stroke-width:3.4;fill:none;opacity:0}
+.ld-list div.ok .ck svg{opacity:1}
+.ld-list b{color:var(--x-blue);font-weight:700}
+.ld .big{text-align:center;margin-top:22px;font:800 30px/1.08 var(--fp);color:var(--x-blue);letter-spacing:-.02em}
+.ld .big small{display:block;font:700 14px/1.3 var(--fp);color:var(--x-ink);letter-spacing:0;margin-top:4px}
+
+/* plan ready */
+.pr-card{position:relative;background:var(--x-card);border-radius:14px;padding:14px 14px 10px;margin-top:6px;overflow:hidden}
+.pr-card .av{position:absolute;right:4px;top:6px;height:200px}
+.pr-card .av.m{height:110px;top:20px;border-radius:12px}
+.pr-k{display:flex;gap:10px;align-items:center;margin-bottom:12px;position:relative;z-index:2}
+.pr-k svg{width:24px;height:24px}
+.pr-k small{display:block;font-size:11px;color:var(--x-mute)}
+.pr-k b{font-size:15px}
+.curve{position:relative;height:118px;margin-top:4px;z-index:2;width:72%}
+.curve svg{width:100%;height:100%;overflow:visible}
+.curve .lb{position:absolute;font:700 11.5px/1 var(--fp)}
+.curve .ax{position:absolute;bottom:-14px;font-size:11.5px;color:var(--x-mute)}
+.pr-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.pr-row>div{background:var(--x-card);border-radius:12px;padding:12px}
+.pr-row b{font:800 22px/1 var(--fp);color:var(--x-blue)}
+.pr-row small{display:block;font-size:12px;color:var(--x-ink2);margin-top:6px}
+.wkd{display:grid;grid-template-columns:repeat(4,22px);gap:5px;margin-top:8px}
+.wkd i{width:22px;height:22px;border-radius:50%;background:var(--x-pill);display:grid;place-items:center;font-style:normal;color:var(--x-mute);font-size:11px}
+.wkd i.on{background:var(--x-blue);color:#fff}
+.inside{background:var(--x-card);border-radius:12px;padding:14px;margin-top:8px}
+.inside h4{font-size:17px;font-weight:800}
+.inside div{font-size:14px;margin-top:8px;display:flex;gap:10px;color:var(--x-ink2)}
+.fcap{font-size:11.5px;color:var(--x-mute);text-align:center;margin-top:9px;line-height:1.4}
+.nextn{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--x-blue);margin-top:10px;border-radius:999px;padding:6px}
+
+/* paywall */
+.pw-hero{position:relative;height:200px;margin:0 -20px;background:linear-gradient(180deg,#BFD9FF 0%,#E3EEFF 60%,var(--x-bg) 100%);overflow:hidden}
+.phone.dk .pw-hero{background:linear-gradient(180deg,#1D3B6E 0%,#16233F 60%,var(--x-bg) 100%)}
+.pw-hero img{position:absolute;bottom:-10px;height:230px;left:50%;transform:translateX(-50%)}
+.phone.dk .pw-hero img{mix-blend-mode:normal}
+.pw-x{position:absolute;top:8px;left:18px;z-index:3;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;color:#555}
+.pw-x svg{width:16px;height:16px}
+.pw-eb{text-align:center;font:800 12px/1 var(--fp);letter-spacing:.12em;color:var(--x-blue);margin-top:4px}
+.pw-h{text-align:center;font:800 25px/1.18 var(--fp);letter-spacing:-.02em;margin-top:8px}
+.pw-h em{font-style:normal;color:var(--x-blue)}
+.pw-chip{display:flex;justify-content:center;margin-top:10px}
+.pw-chip span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border-radius:999px;background:var(--x-card);font-size:12.5px;font-weight:700;color:var(--x-ink2)}
+.pw-chip b{color:var(--x-blue)}
+.stars{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;margin-top:10px;color:var(--x-ink)}
+.stars b{font-size:16px;font-weight:800}
+.stars i{font-style:normal;color:#F5B300}
+.plans3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:22px}
+.p3{position:relative;background:var(--x-card);border:2px solid var(--x-line);border-radius:12px;padding:14px 4px 0;text-align:center;color:var(--x-ink);font-family:var(--fp);overflow:visible}
+.p3.on{border-color:var(--x-blue)}
+.p3 .tg{position:absolute;left:-2px;right:-2px;top:-20px;height:20px;border-radius:8px 8px 0 0;font:800 10px/20px var(--fp);letter-spacing:.04em;color:#fff;background:#111216}
+.p3 .tg.b{background:var(--x-blue)}
+.phone.dk .p3 .tg{background:#fff;color:#111216}.phone.dk .p3 .tg.b{background:var(--x-blue);color:#fff}
+.p3 .n{font:800 24px/1 var(--fp);color:var(--x-blue)}
+.p3 .u{font-size:13px;font-weight:700;margin-top:2px}
+.p3 .pw{font-size:12.5px;font-weight:800;margin-top:8px}
+.p3 .pw small{display:block;font-size:10.5px;font-weight:500;color:var(--x-mute)}
+.p3 .bl{border-top:1px solid var(--x-line);margin-top:10px;padding:8px 0;font-size:11px;color:var(--x-mute)}
+.p3 .bl b{display:block;color:var(--x-ink);font-size:12px}
+.revs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.rv{background:var(--x-card);border-radius:10px;padding:10px}
+.rv b{font-size:12.5px}
+.rv i{display:block;font-style:normal;color:#F5B300;font-size:11px;letter-spacing:1px;margin-top:2px}
+.rv p{font-size:11.5px;line-height:1.4;color:var(--x-ink2);margin-top:4px}
+.legal{font-size:10.5px;line-height:1.55;color:var(--x-mute);margin-top:14px;text-align:center}
+.legal a{color:var(--x-ink2);text-decoration:underline}
+.sub-t{text-align:center;font-size:13px;line-height:1.45;color:var(--x-mute);margin-top:8px}
+.used{text-align:center;font:800 17px/1.2 var(--fp);margin-top:18px}
+.cap-today{margin:16px 0 6px;border:1.5px dashed var(--x-mute);border-radius:14px;padding:12px;text-align:center;font-size:12.5px;color:var(--x-ink2);line-height:1.5;font-family:var(--f)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:15;background:var(--x-card);border-radius:22px 22px 0 0;padding:18px 16px 30px;box-shadow:0 -10px 40px rgba(0,0,0,.2);transform:translateY(100%);transition:transform .32s var(--ease)}
+.sheet.on{transform:none}
+.sheet h3{text-align:center;font:800 20px/1.2 var(--fp)}
+.sheet p{text-align:center;font-size:13px;color:var(--x-mute);margin-top:3px}
+.sheet .p3{background:var(--x-bg)}
+.dim{position:absolute;inset:0;z-index:14;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s}
+.dim.on{opacity:1;pointer-events:auto}
+
+/* home: where the X lands */
+.hm-h{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 0}
+.hm-h b{font:800 24px/1 var(--fp)}
+.hm-h svg{width:24px;height:24px;color:var(--x-ink)}
+.hm-h b em{font-style:normal;color:var(--x-blue)}
+.days{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.day{display:flex;gap:12px;align-items:center;background:var(--x-card);border-radius:12px;padding:10px;border:2px solid transparent}
+.day.on{border-color:var(--x-blue)}
+.day img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:var(--x-bg)}
+.day b{display:block;font-size:15px}.day small{display:block;font-size:12.5px;color:var(--x-mute);margin-top:2px}
+.perm{background:var(--x-card);border-radius:12px;padding:12px 14px;margin-top:8px;display:flex;align-items:center;gap:12px}
+.perm b{display:block;font-size:14px}.perm small{display:block;font-size:12px;color:var(--x-mute);margin-top:2px;line-height:1.35}
+.perm .tgl{margin-left:auto;flex:none;width:50px;height:30px;border-radius:999px;background:var(--x-pill);position:relative;transition:background .2s}
+.perm .tgl::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.perm .tgl.on{background:var(--x-blue)}.perm .tgl.on::after{left:23px}
+.perm .cn{margin-left:auto;flex:none;height:32px;padding:0 14px;border-radius:999px;background:var(--x-lime);color:#111;font:700 13px/1 var(--fp)}
+.perm-k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--x-mute);font-weight:700;margin-top:16px}
+.tabbar{flex:none;height:78px;padding-bottom:22px;background:var(--x-card);display:flex;align-items:center;justify-content:space-around;font-size:10px;color:var(--x-mute);box-shadow:0 -1px 0 var(--x-line)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar div.on{color:var(--x-blue)}
+.tabbar svg{width:22px;height:22px}
+
+.ideas{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:56px}
+@media(max-width:800px){.ideas{grid-template-columns:1fr}}
+.idea{background:var(--cream);border-radius:16px;padding:22px 24px;cursor:pointer;transition:background .15s}
+.idea:hover{background:var(--cream2)}
+.idea:last-child{grid-column:1/-1}
+.idea .n{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-lift);font-weight:600}
+.idea h3{font-size:19px;font-weight:600;letter-spacing:-.02em;margin-top:4px;line-height:1.3;color:var(--ink)}
+.idea p{font-size:14.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.idea .kept{font-size:13px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.qr{position:relative;overflow:hidden;display:flex;gap:26px;align-items:center;color:#fff;border-radius:20px;padding:30px 32px;margin-top:40px;flex-wrap:wrap}
+.qr>*{position:relative;z-index:2}
+.qr img.code{width:123px;height:123px;background:#fff;border-radius:12px;image-rendering:pixelated}
+.qr h3{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.qr p{font-size:15px;color:rgba(255,255,255,.82);margin-top:4px;max-width:520px}
+.qr .demo{margin-left:auto;background:#fff;color:var(--ink);height:48px;padding:0 24px;font-size:16px}
+@media(max-width:1080px){.qr img.code{display:none}}
+@media(max-width:700px){.qr .demo{margin-left:0}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <span class="logo" role="img" aria-label="Fitify">Fitify.</span>
+  <span class="sep"></span><span class="lbl">Growth audit · by Adapty</span>
+  <div class="tabs"><button data-v="over" class="on">Overview</button><button data-v="pw">Prototype</button></div>
+  <a class="demo" href="https://calendly.com/d/cty4-37z-zqj" target="_blank" rel="noopener">Book a demo</a>
+</div></nav>
+
+<!-- ======================= OVERVIEW ======================= -->
+<div class="view on" id="view-over">
+  <header class="hero hero-frame navy-bg">
+    <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div>
+        <div class="eyebrow">Growth audit · December 2026 · Prepared by Adapty</div>
+        <h1>Your quiz learns 51 things about every user. <em class="g">The paywall uses none of them.</em></h1>
+        <p class="lead">A new user answers “What’s your goal?” and “What’s your target weight?”, reads “Losing 7 kg is very realistic!”, then meets a rating prompt, Sign Up and a photo-library request before a paywall that tells everyone “Smarter workouts. Better results!”. Here is the same flow with the account step after the purchase and a paywall that names their goal, in your design, at your prices.</p>
+        <div class="cta-row">
+          <button class="btn-w" data-open="pw">Open the three flows</button>
+          <button class="btn-o" data-walk>▶ Watch the 30-second walkthrough</button>
+        </div>
+        <p class="byline">Built from your live iOS onboarding, your US App Store listing and the Meta, AdMob and Apple Ads campaigns Atlas sees running.</p>
+      </div>
+      <div class="fan" aria-hidden="true">
+        <img src="img/shot-gender.jpg" style="left:0;top:70px;transform:rotate(-8deg)" alt="">
+        <img src="img/shot-real.jpg" style="left:29%;top:16px;transform:rotate(-1deg);z-index:2" alt="">
+        <img src="img/shot-pw.jpg" style="left:58%;top:80px;transform:rotate(7deg)" alt="">
+        <img class="j" src="img/icon.jpg" alt="">
+      </div>
+    </div>
+  </header>
+
+  <div class="stats"><div class="wrap">
+    <div class="stat"><b><i>★</i> 4.9</b><span>from 12K ratings on the US App Store</span></div>
+    <div class="stat"><b>20M+</b><span>downloads, as your listing says</span></div>
+    <div class="stat"><b>51</b><span>screens before the plan loader</span></div>
+    <div class="stat"><b>0</b><span>answers named on the paywall</span></div>
+  </div></div>
+
+  <section class="sec"><div class="wrap about">
+    <div>
+      <div class="kick">What this is</div>
+      <h2 class="sec-h">We walked Fitify’s first launch, then rebuilt <b>the screens between “Your plan is ready!” and the price</b>.</h2>
+      <p class="sec-p">Adapty powers subscriptions for 30,000+ apps, so we see what moves purchases across the market. Nearly 500 apps build their paywalls and onboarding in Adapty Flow Builder, and millions of dollars in subscription revenue pass through it every month. For Fitify we looked for the gap between what the app already knows about a new user and what it shows them when it asks for money.</p>
+      <div class="flowp">
+        <div class="k2">Your first launch today</div>
+        <div><i>1</i><span>The tracking prompt on the very first screen. <b>Good, kept.</b></span></div>
+        <div><i>2</i><span>51 screens of questions and projections, from gender to Apple Health. <b>All kept, and now used.</b></span></div>
+        <div><i>3</i><span>The loader, a rating prompt, Sign Up and photo-library access.</span></div>
+        <div><i>4</i><span>“Smarter workouts. Better results!”, then a sheet with three plans.</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="note"><h4><i>1</i>Your design, not ours</h4><p>Your #F4F3F8 page and white cards, the lime Continue button, the blue highlight in your headlines, the 3D avatars, the dot chart on “Losing 7 kg is very realistic!”, your plan-ready card with its red-to-green curve and your three-card plan picker. Only the order changes.</p></div>
+      <div class="note"><h4><i>2</i>Your prices, as published</h4><p>$14.99 a month, $34.99 for 3 months and $69.99 a year on the US App Store, with your own per-week figures ($3.45, $2.69, $1.34). $69.99 is 39% of twelve months at $14.99. The store lists no trial, so none is shown. No invented discount, no timer.</p></div>
+      <div class="note"><h4><i>3</i>You may have tested some of this</h4><p>We cannot see your experiment history. Tell us what you already ran and we will go deeper on the rest.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec" id="ads" style="padding-top:0"><div class="wrap">
+    <div class="kick">Your ads, from Atlas</div>
+    <h2 class="sec-h">Two networks carry your spend. <b>Both promise a plan made for you.</b></h2>
+    <p class="sec-p">Atlas sees Fitify on AdMob (63% of what it tracks), Meta (36%) and Apple Ads search in the US. Every install, whichever ad it came from, meets the same gender question and the same paywall.</p>
+    <div class="lib">
+      <div>
+        <div class="vid"><video src="img/ad-admob.mp4" autoplay muted loop playsinline poster="img/ad-poster.jpg"></video><span class="tag">ADMOB · RUNNING NOW</span></div>
+        <div class="strip"><img src="img/ad-1.jpg" alt=""><img src="img/ad-2.jpg" alt=""><img src="img/ad-3.jpg" alt=""><img src="img/ad-4.jpg" alt=""></div>
+      </div>
+      <div class="adb">
+        <div class="hook">«En vez de esto… ¡Empieza con esto!»<small>“Instead of this… start with this!”</small></div>
+        <div class="meta">AdMob · since 12 June 2026 · 60 seconds · your top AdMob creative in Atlas, also run in Dutch and Polish</div>
+        <dl>
+          <dt>In the ad</dt><dd>A 28-day plan, day by day (DÍA 1, 8, 16, 28), then gym machines crossed out next to the same move at home, then a day for abs and a day for glutes.</dd>
+          <dt>The promise</dt><dd>A ready-made home plan, one day at a time, aimed at the areas you care about.</dd>
+          <dt>Today it lands on</dt><dd>“What’s your gender?”, 51 screens, then a paywall about “smarter workouts” that never mentions the plan.</dd>
+          <dt>In the rebuild</dt><dd>The plan they built leads the paywall: weeks, focus areas and the date it ends. Sign Up waits until after.</dd>
+        </dl>
+        <div class="go"><button data-adgo="1">Open its flow</button></div>
+      </div>
+    </div>
+    <div class="lib">
+      <div>
+        <div class="vid" style="--c:#0866FF"><img src="img/meta-1.jpg" alt="Fitify Meta ad"><span class="tag">META · RUNNING NOW</span></div>
+        <div class="strip s3"><img src="img/meta-1.jpg" alt=""><img src="img/meta-2.jpg" alt=""><img src="img/meta-3.jpg" alt=""></div>
+      </div>
+      <div class="adb">
+        <div class="hook">“Calculate how long it will take”<small>“VIP fitness just for you. Take a quick test, get a personalized plan…” · Forget gym, workout at home!</small></div>
+        <div class="meta">Meta · since 14 September 2026 · static, quiz style · your top Meta creative in Atlas</div>
+        <dl>
+          <dt>In the ad</dt><dd>A grid of weights from 50 kg to 90+ laid over a body, and one line: “Calculate how long it will take”.</dd>
+          <dt>The promise</dt><dd>Pick your weight, find out when you get there.</dd>
+          <dt>Today it lands on</dt><dd>Gender, age and height first. The weight and the “8–12 weeks” answer come on screens 5 to 9, and the paywall never repeats them.</dd>
+          <dt>In the rebuild</dt><dd>The answer they came for is the paywall’s headline: “Julia, your plan to 62 kg is ready”, with the week she gets there.</dd>
+        </dl>
+        <div class="go"><button data-adgo="0">Open its flow</button></div>
+      </div>
+    </div>
+    <p class="lib-foot">On Apple Ads you hold 91% share of voice on “kettlebell”, 71% on “military workout” and 61% on “pilates at home, wall pilates”; the third phone is that kettlebell search. Adapty can pick the flow at first open from the campaign the install came from, through the attribution you already run. A new ad gets its own first screen the same day, with no app release.</p>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="kick">The five ideas</div>
+    <h2 class="sec-h">Ranked by what we would <b>test first</b>.</h2>
+    <p class="sec-p">Tap any of them to open that screen on all three phones.</p>
+    <div class="list" id="list"></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="kick">Potential outcome</div>
+    <h2 class="sec-h">Five ideas, <b>one paywall that knows the plan</b>.</h2>
+    <div class="outc">
+      <div class="osh navy-bg">
+        <img src="img/anat-m.png" alt="">
+        <div class="k">Run together</div>
+        <h3>The price shown next to the plan they just built</h3>
+        <div class="nums"><div><b>+15–20%</b><span>purchases</span></div><div><b>+17%</b><span>ARPU</span></div></div>
+        <p class="cap">The two biggest single ranges in the list, not a sum. Each change is its own A/B test against today’s flow, judged on revenue per install.</p>
+      </div>
+      <div class="dos">
+        <div class="do"><div class="k">Do this week</div><h4>Move Sign Up after the paywall</h4><p>One change in the order, built in Flow Builder, live without an app release.</p></div>
+        <div class="do"><div class="k">Then</div><h4>One paywall, the plan as the variable</h4><p>Lose weight or Get toned, current and target weight, focus areas: the headline, the chip and the date come from answers you already collect.</p></div>
+        <div class="do"><div class="k">And measure</div><h4>Judge each channel on revenue</h4><p>Adapty reports purchases and revenue per install for Meta, AdMob and each Apple Ads search, so spend follows the flow that pays.</p></div>
+      </div>
+    </div>
+    <div class="endcta"><button class="btn-k" data-open="pw">Open the prototype</button><a class="btn-l" href="https://calendly.com/d/cty4-37z-zqj" target="_blank" rel="noopener">Book a demo</a></div>
+    <p class="foot">Impact ranges are Adapty’s expected effect from teardowns and A/B tests across subscription apps, not measured lift for Fitify. Screens, copy, avatars and illustrations come from the Fitify iOS onboarding as recorded (US storefront). 4.9 from 12K ratings, 20M+ downloads and the $14.99, $34.99 and $69.99 In-App Purchases come from the US App Store listing, read on 2 December 2026. 4.8 ★, 150.000+ reviews, “20 million”, “87% success rate” and the quoted reviews (Carlos D., Emma M.) are from Fitify’s own in-app screens. Ads, dates and Apple Ads share of voice are from Atlas (AppMagic data, US, 2 November to 2 December 2026). Arithmetic: $69.99 ÷ ($14.99 × 12) = 39%; $69.99 ÷ 12 = $5.83 a month; weeks to goal scale your own “7 kg … 8–12 weeks” screen, 8/7 to 12/7 of a week per kg, and the date is today plus the upper figure.</p>
+  </div></section>
+</div>
+
+<!-- ======================= PROTOTYPE ======================= -->
+<div class="view" id="view-pw">
+  <div class="wrap pwv">
+    <div class="kick">Prototype · one first launch per ad</div>
+    <h1>Three new users. <b>Three plans, priced.</b></h1>
+    <p class="sub">One install from your Meta ad, one from AdMob, one from an Apple Ads search for “kettlebell”. Same screens, same prices. Tap the steps, or tap inside any phone: scroll a weight, set a target, choose a plan, close it.</p>
+    <div class="tools">
+      <div class="seg" id="theme"><button data-th="light" class="on">Light</button><button data-th="dark">Dark</button></div>
+      <button class="wt" id="wt" data-walk>▶ 30-second walkthrough</button>
+    </div>
+    <div class="steps" id="steps">
+      <button data-st="today" class="td">Today</button><button data-st="arrive">1 · Arrive</button><button data-st="att">2 · Tracking</button><button data-st="gender">3 · Gender</button><button data-st="weight">4 · Weight</button><button data-st="goal">5 · Goal</button><button data-st="target">6 · Target</button><button data-st="load">7 · Loader</button><button data-st="plan">8 · Your plan</button><button data-st="pw" class="on">9 · Fitify Pro</button>
+    </div>
+    <p class="stcap" id="stcap"></p>
+    <div class="dcap" id="dcap"><div class="dcap-in"><span id="dtx"></span><div class="pr"><i id="dpr"></i></div></div></div>
+    <div class="trio" id="trio"></div>
+    <div class="ideas" id="ideas"></div>
+    <div class="qr navy-bg">
+      <img class="code" src="img/qr.svg" alt="QR code to this prototype">
+      <div><h3>Try it on your phone</h3><p>Scan to open the three flows in your hand. Every screen is buildable in Adapty Flow Builder and testable against today’s.</p></div>
+      <a class="demo" href="https://calendly.com/d/cty4-37z-zqj" target="_blank" rel="noopener">Book a demo</a>
+    </div>
+  </div>
+</div>
+
+<script>
+var $=function(s,r){ return (r||document).querySelector(s); }, $$=function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
+function SV(d,w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.2)+'" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; }
+var CHK='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var G={ theme:'light', step:'pw' };
+
+/* the store's own prices (US App Store) and Fitify's own per-week figures */
+var PL={ m:{n:'1',u:'Month',pw:'$3.45',bl:'$14.99',b2:'monthly',price:'$14.99 / month'}, y:{n:'12',u:'Months',pw:'$1.34',bl:'$69.99',b2:'yearly',price:'$69.99 / year',tag:'BEST VALUE'}, q:{n:'3',u:'Months',pw:'$2.69',bl:'$34.99',b2:'quarterly',price:'$34.99 / 3 months',tag:'POPULAR'} };
+
+/* the three phones, one per ad channel */
+var PH=[
+ { src:'meta', ring:'#0866FF', mt:'Meta ad', p:{name:'Julia',sex:'f',h:165,w:70,goal:'lose',tw:62,focus:['Flat Belly','Toned Arms']}, lab:['From your Meta ad','The ad asked “how long will it take”. Her paywall answers with the week she reaches 62 kg.'] },
+ { src:'admob', ring:'#7AD92E', mt:'AdMob ad', p:{name:'Sara',sex:'f',h:168,w:63,goal:'toned',tw:60,focus:['Flat Belly','Firm Butt']}, lab:['From your AdMob ad','The ad sold a day-by-day plan. Her paywall leads with hers: 12 weeks, belly and butt.'] },
+ { src:'asa', ring:'#111216', mt:'Apple Ads', p:{name:'Mark',sex:'m',h:182,w:88,goal:'lose',tw:80,focus:['Kettlebell']}, lab:['From an Apple Ads search','He searched “kettlebell”. His plan and paywall say kettlebell workouts are in it.'] }
+];
+
+var IDEAS=[
+ { t:'Move Sign Up to after the purchase', p:'Today “Your plan is ready!” is followed by an App Store rating prompt, then “We’ll sync your profile across all your devices.” with four sign-up buttons and a photo-library request. Here Continue goes from the plan straight to its price, and the account is made once they are in.', o:'CR +8% · ARPU +17%', u:'', st:'plan', hl:'next', kept:'Kept: your plan-ready card, the curve, the avatar, the lime Continue.' },
+ { t:'Name their goal in the paywall headline', p:'Today everyone reads “Smarter workouts. Better results!”. Here Julia reads “Julia, your plan to 62 kg is ready”, with 70 → 62 kg and the week it lands, worked out the way your own “8–12 weeks” screen does it.', o:'CR +15–20%', u:'to purchase', st:'pw', hl:'head', kept:'Kept: one template, with goal, weights and focus areas as the variables.' },
+ { t:'Ask for reminders and Apple Health inside the app', p:'Today the notification prompt, “Connect Apple Health”, the Health sheet and “How did you hear about Fitify?” all come before the plan. Here they wait on My Plan, after the paywall, where reminders mean something. Tracking stays on the first screen.', o:'CR +10–15%', u:'to purchase', st:'home', hl:'perm', kept:'Kept: your reminder copy and toggle, your Apple Health ask, your survey.' },
+ { t:'Make the loader read their answers back', p:'Today the ring fills under “87% success rate” and “Top-rated fitness app”. Here each line names what it does with their answers: 70 → 62 kg, 14 weeks, 4 workouts a week. Your success rate stays underneath.', o:'CR +10–15%', u:'to purchase', st:'load', hl:'ld', kept:'Kept: your ring, your blue, your 87% line.' },
+ { t:'Put the plans next to your reviews', p:'Today the headline and four reviews come first, and the plans only appear after Continue, in a sheet over them. Here your three plan cards sit on the paywall itself, 12 Months picked, with 4.8 ★ and 150.000+ reviews just above.', o:'CR +10–15%', u:'to purchase', st:'pw', hl:'plans', kept:'Kept: your three cards, BEST VALUE and POPULAR, your per-week prices, Get Started.' }
+];
+
+var TCAP={
+ today:'<b>Today:</b> the paywall every install sees after the rating prompt, Sign Up and photo access. Tap Continue for the plan sheet.',
+ arrive:'<b>Step 1.</b> One install from Meta, one from AdMob, one from an Apple Ads search. Tap Sign up, Install or Get.',
+ att:'<b>Step 2.</b> Your tracking prompt stays on the first screen, so every install is tied to the campaign that bought it.',
+ gender:'<b>Step 3.</b> “What’s your gender?”, untouched. Age and height follow, as today.',
+ weight:'<b>Step 4.</b> Your weight picker, working: scroll it, switch kg and lbs, watch the BMI line move.',
+ goal:'<b>Step 5.</b> “What’s your goal?”, untouched. The answer becomes the paywall’s headline.',
+ target:'<b>Step 6.</b> Your target stepper, then your “very realistic” screen. The 40+ questions after it stay as they are.',
+ load:'<b>Step 7. Proposed:</b> the loader reads their weights, weeks and workouts back while the ring fills.',
+ plan:'<b>Step 8. Proposed:</b> your plan-ready card, then straight to the price. No rating prompt, no Sign Up in between.',
+ pw:'<b>Step 9. Proposed:</b> the paywall names the goal and shows the plans. Scroll a phone, pick a plan, tap the X: it closes straight into the app.',
+ home:'<b>After the X:</b> My Plan, with reminders and Apple Health asked here instead of before the plan.'
+};
+
+var COL=PH.map(function(){ return {}; });
+function initCol(i){ var c=COL[i], p=PH[i].p; for(var k in p) c[k]=Array.isArray(p[k])?p[k].slice():p[k]; c.unit='kg'; c.plan='y'; c.ld=0; c.sheet=0; c.rem=0; return c; }
+PH.forEach(function(p,i){ initCol(i); });
+
+/* the arithmetic, from Fitify's own “7 kg … 8–12 weeks” */
+function diff(c){ return Math.max(0,c.w-c.tw); }
+function weeks(c){ var d=diff(c); if(c.goal==='toned'||d<1) return [8,12]; return [Math.max(2,Math.round(d*8/7)),Math.max(4,Math.round(d*12/7))]; }
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function goalDate(c){ var d=new Date(); d.setDate(d.getDate()+7*weeks(c)[1]); return d.getDate()+' '+MON[d.getMonth()]; }
+function kg(v,c){ return c.unit==='kg'?v+' kg':Math.round(v*2.20462)+' lbs'; }
+function goalTxt(c){ return c.goal==='toned'?'Get toned':'Lose weight'; }
+
+function sb(w){ return '<div class="sb'+(w?' w':'')+'"><span>9:41</span><i class="isl"></i><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor"/></svg></span></div>'; }
+var ORDERP=['gender','weight','goal','target','real','load','plan'];
+function xtop(i,s){ var k=ORDERP.indexOf(s), f=k<0?1:(k+1)/ORDERP.length, C=2*Math.PI*12;
+  return '<div class="scr-top"><button class="x-back" data-act="back">'+SV('<path d="M15 18l-6-6 6-6"/>',2.6)+'</button><svg class="x-ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" stroke="var(--x-pill)"/><circle cx="15" cy="15" r="12" stroke="var(--x-blue)" stroke-dasharray="'+(C*f).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 15 15)" stroke-linecap="round"/></svg></div>'; }
+function foot(act,lbl,extra){ return '<div class="scr-foot">'+(extra||'')+'<button class="x-btn" data-act="'+act+'">'+(lbl||'Continue')+'</button></div>'; }
+function fromAd(i){ var s=PH[i].src; if(s==='meta') return '<span class="fromad">▶ From your ad: let’s calculate how long it’ll take</span>'; if(s==='admob') return '<span class="fromad">▶ From your ad: your day-by-day plan starts here</span>'; return '<span class="fromad">▶ From your search: “kettlebell”</span>'; }
+
+/* step 1: where they come from */
+function scrArrive(i){
+  var s=PH[i].src;
+  if(s==='meta') return '<div class="fbk">'+sb()+'<div class="fbar" style="margin-top:0">facebook</div><div class="post"><div class="ph"><img src="img/icon.jpg" alt=""><div><b>Fitify</b><small>Sponsored</small></div></div><p class="pt">VIP fitness just for you. Take a quick test, get a personalized plan, and experience weight loss that feels natural…</p><img class="pimg" src="img/meta-2-img.jpg" alt=""><div class="cta"><div><small>ITUNES.APPLE.COM</small><b>Forget gym, workout at home!</b></div><button data-act="install">Sign up</button></div></div></div>';
+  if(s==='admob') return '<div class="amb"><video src="img/ad-admob.mp4" autoplay muted loop playsinline poster="img/ad-poster.jpg"></video>'+sb(1)+'<span class="adl">Ad</span><span class="skip">Skip in 5</span><div class="bot"><img src="img/icon.jpg" alt=""><div><b>Fitify</b><small>Home Workout, AI Coach · ★ 4.9</small></div><button data-act="install">Install</button></div></div>';
+  return sb()+'<div class="scr-body aps"><div class="srch">'+SV('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')+'kettlebell</div><div class="res"><img src="img/icon.jpg" alt=""><div><b>Fitify: Home Workout, AI Coach</b><small><span class="adt">Ad</span>Bodyweight exercises &amp; Fitness</small><div class="rate">★★★★★ 12K</div></div><button class="get" data-act="install">Get</button></div><div class="shots"><img src="img/shot-gender.jpg" alt=""><img src="img/shot-real.jpg" alt=""><img src="img/shot-pw.jpg" alt=""></div></div>';
+}
+/* steps 2–3: gender, with your tracking prompt on top on first open */
+function scrGender(i,sys){
+  var c=COL[i];
+  return sb()+'<div class="scr-top"><span></span><svg class="x-ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" stroke="var(--x-pill)"/></svg></div>'+
+   '<div class="scr-body gnd">'+fromAd(i)+'<h2 class="x-h" style="margin-top:20px"><span class="gr">Welcome to Fitify.</span>What’s your gender?</h2><div style="margin-top:22px">'+
+   '<button class="x-opt img'+(c.sex==='f'?' on':'')+'" data-act="sex" data-v="f">Female<img src="img/av-f.png" alt=""></button>'+
+   '<button class="x-opt img'+(c.sex==='m'?' on':'')+'" data-act="sex" data-v="m">Male<img src="img/av-m.png" alt=""></button>'+
+   '<button class="x-opt" data-act="sex" data-v="o">Other</button></div></div>'+
+   '<div class="scr-foot gnd"><p class="foot2">Already have an account?</p><div style="text-align:center"><button class="login" data-act="login">Log In</button></div></div>'+
+   (sys?'<div class="sys"><div class="sys-in"><h5>Allow “Fitify” to track your activity across other companies’ apps and websites?</h5><p>This allows us to deliver personalized ads.</p><button data-act="attno">Ask App Not to Track</button><button data-act="attok">Allow</button></div></div>':'');
+}
+/* step 4: your weight picker, working */
+function scrWeight(i){
+  var c=COL[i], vs='';
+  for(var v=40;v<=160;v++) vs+='<div class="v'+(v===c.w?' on':'')+'" data-v="'+v+'">'+(c.unit==='kg'?v:Math.round(v*2.20462))+'</div>';
+  var b=(c.w/Math.pow(c.h/100,2)).toFixed(1);
+  return sb()+xtop(i,'weight')+'<div class="scr-body"><h2 class="x-h">What’s your weight?</h2>'+
+   '<div class="wh"><div class="wh-col" data-wh><div class="sp"></div>'+vs+'<div class="sp"></div></div></div>'+
+   '<div class="unit">'+seg(c)+'</div>'+
+   '<p class="bmi" data-bmi>Your <em>BMI of '+b+(b<=25?' is considered healthy.':' is above the healthy range.')+'</em> We’ll keep monitoring your BMI to tailor the program to your needs.</p></div>'+foot('wnext');
+}
+function seg(c){ return '<div class="x-seg"><button data-act="unit" data-v="kg"'+(c.unit==='kg'?' class="on"':'')+'>kg</button><button data-act="unit" data-v="lbs"'+(c.unit==='lbs'?' class="on"':'')+'>lbs</button></div>'; }
+/* step 5: goal */
+function scrGoal(i){
+  var c=COL[i];
+  return sb()+xtop(i,'goal')+'<div class="scr-body"><h2 class="x-h">What’s your goal?</h2><div style="margin-top:20px">'+
+   '<button class="x-opt img'+(c.goal==='toned'?' on':'')+'" data-act="goal" data-v="toned" style="height:120px">Get toned<img src="img/goal-toned.png" alt=""></button>'+
+   '<button class="x-opt img'+(c.goal==='lose'?' on':'')+'" data-act="goal" data-v="lose" style="height:120px">Lose weight<img src="img/goal-lose.png" alt=""></button></div></div>';
+}
+/* step 6: target stepper, then your “very realistic” screen */
+function scrTarget(i){
+  var c=COL[i], v=c.unit==='kg'?c.tw:Math.round(c.tw*2.20462);
+  return sb()+xtop(i,'target')+'<div class="scr-body"><h2 class="x-h">What’s your target weight?</h2>'+
+   '<div class="stp"><button data-act="tw" data-v="-1">−</button><b>'+v+'</b><button data-act="tw" data-v="1">+</button></div><div class="unit" style="margin-top:22px">'+seg(c)+'</div></div>'+foot('tnext');
+}
+function dots(n,b){ var h=''; for(var k=0;k<n*6;k++) h+='<i></i>'; return '<div class="dd'+(b?' b':'')+'">'+h+'</div>'; }
+function scrReal(i){
+  var c=COL[i], d=diff(c), wk=weeks(c), nr=10, gr=Math.max(3,Math.round(nr*c.tw/c.w));
+  var h=d>=1?'Losing <em>'+kg(d,c)+' is very realistic!</em> Based on the results of our users, you should be '+kg(c.tw,c)+' in '+wk[0]+'-'+wk[1]+' weeks':'Reaching <em>'+kg(c.tw,c)+' is very realistic!</em> Based on the results of our users, you can get there in '+wk[0]+'-'+wk[1]+' weeks';
+  return sb()+xtop(i,'real')+'<div class="scr-body"><h2 class="x-h" style="font-size:25px">'+h+'</h2>'+
+   '<div class="dotc"><div class="cc"><span class="tg">'+kg(c.w,c)+'</span>'+dots(nr)+'<small>Now</small></div><div class="cc"><span class="tg b">'+kg(c.tw,c)+'</span>'+dots(gr,1)+'<small>Goal</small></div></div>'+
+   '<p class="x-sub" style="margin-top:26px">Fitify will help you build healthy habits to not only achieve your goals, but also maintain your results.</p></div>'+foot('rnext');
+}
+/* step 7: the loader reads the answers back */
+function loadLines(i){
+  var c=COL[i], wk=weeks(c), out=[];
+  out.push(c.goal==='toned'?'Toning plan for <b>'+c.focus.join(' &amp; ')+'</b>':'Plan for <b>'+kg(c.w,c)+' → '+kg(c.tw,c)+'</b>');
+  out.push('<b>'+wk[1]+' weeks</b>, finishing around <b>'+goalDate(c)+'</b>');
+  out.push('<b>4 workouts</b> a week, <b>10–15 min</b> each');
+  out.push(PH[i].src==='asa'?'Adding your <b>kettlebell</b> workouts':'Picking exercises for <b>'+c.focus[0]+'</b>');
+  return out;
+}
+function scrLoad(i){
+  var c=COL[i], ln=loadLines(i), n=c.ld||0, C=2*Math.PI*66, pc=Math.round(100*n/ln.length);
+  return sb()+'<div class="scr-top"><button class="x-back" data-act="back">'+SV('<path d="M15 18l-6-6 6-6"/>',2.6)+'</button></div><div class="scr-body col"><div class="ld" data-hl="ld">'+
+   '<div class="ldr"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="66" stroke="var(--x-pill)"/><circle data-arc cx="75" cy="75" r="66" stroke="var(--x-blue)" stroke-linecap="round" stroke-dasharray="'+(C*pc/100).toFixed(1)+' '+C.toFixed(1)+'" style="transition:stroke-dasharray .4s"/></svg><b data-pc>'+pc+'%</b></div><h4>Creating your plan, '+c.name+'</h4>'+
+   '<div class="ld-list">'+ln.map(function(t,k){ return '<div'+(k<n?' class="ok"':'')+'><span class="ck">'+CHK+'</span><span>'+t+'</span></div>'; }).join('')+'</div>'+
+   '<div class="big">87% success rate<small>with weight loss plans</small></div></div></div>';
+}
+/* step 8: your plan-ready card, then straight to the price */
+function curve(c){
+  return '<div class="curve"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#E5384E"/><stop offset=".5" stop-color="#F0D23C"/><stop offset="1" stop-color="#8EF23C"/></linearGradient></defs><path d="M6 12 C 50 75, 110 88, 194 90" fill="none" stroke="url(#cg)" stroke-width="4" stroke-linecap="round"/><circle cx="6" cy="12" r="5" fill="#E5384E"/><circle cx="194" cy="90" r="5" fill="#8EF23C"/></svg><span class="lb" style="left:14px;top:0">'+kg(c.w,c)+'</span><span class="lb" style="right:0;top:58px">'+kg(c.tw,c)+'</span><span class="ax" style="left:0">Now</span><span class="ax" style="right:0">Goal</span></div>';
+}
+function scrPlan(i){
+  var c=COL[i], wk=weeks(c);
+  var ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>', cal=SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',2);
+  return sb()+'<div class="scr-top"><button class="x-back" data-act="back">'+SV('<path d="M15 18l-6-6 6-6"/>',2.6)+'</button><span class="ttl">Your plan is ready!</span><span></span></div>'+
+   '<div class="scr-body"><div class="pr-card">'+(c.sex==='m'?'<img class="av m" src="img/av-m.png" alt="">':'<img class="av" src="img/plan-f.png" alt="">')+
+   '<div class="pr-k">'+ico+'<div><small>Goal</small><b>'+goalTxt(c)+'</b></div></div><div class="pr-k">'+cal+'<div><small>Duration</small><b>'+wk[1]+' weeks</b></div></div>'+curve(c)+'<div style="height:16px"></div></div>'+
+   '<div class="pr-row"><div><b>10-15</b><small>Minutes per workout</small></div><div><b style="color:var(--x-ink);font-size:16px">4 Workouts</b><small>Per week</small><div class="wkd"><i class="on">✓</i><i>×</i><i class="on">✓</i><i>×</i><i class="on">✓</i><i class="on">✓</i><i>×</i></div></div></div>'+
+   '<div class="inside"><h4>Inside the plan</h4>'+['Workout guides','Exercise videos','Interactive schedule','Weight tracking','Healthy recipes'].map(function(t){ return '<div>✓ <span>'+t+'</span></div>'; }).join('')+'</div></div>'+
+   foot('pnext','Continue','')+'';
+}
+/* step 9: Fitify Pro, naming the plan */
+function headTxt(i){ var c=COL[i]; return c.goal==='toned'?c.name+', your <em>'+weeks(c)[1]+'-week plan</em> to get toned is ready':c.name+', your plan to <em>'+kg(c.tw,c)+'</em> is ready'; }
+function chipTxt(i){ var c=COL[i]; if(c.goal==='toned') return 'Get toned · <b>'+c.focus.join(' &amp; ')+'</b>'; return kg(c.w,c)+' → <b>'+kg(c.tw,c)+'</b> · by '+goalDate(c)+(PH[i].src==='asa'?' · kettlebell':''); }
+function plan3(c,k,act){ var p=PL[k]; return '<button class="p3'+(c.plan===k?' on':'')+'" data-act="'+act+'" data-p="'+k+'">'+(p.tag?'<span class="tg'+(k==='y'?' b':'')+'">'+p.tag+'</span>':'')+'<div class="n">'+p.n+'</div><div class="u">'+p.u+'</div><div class="pw">'+p.pw+'<small>per week</small></div><div class="bl"><b>'+p.bl+'</b>'+p.b2+'</div></button>'; }
+var REV='<div class="revs"><div class="rv"><b>Carlos D.</b><i>★★★★★</i><p>Well worth the cost! These exercise routines really woke up my muscles and I like how we can add different equipment!</p></div><div class="rv"><b>Emma M.</b><i>★★★★★</i><p>Buying this app has really made a difference in my lifestyle. It’s the best app for fitness. Surprised by the quality!</p></div></div>';
+function scrPW(i){
+  var c=COL[i];
+  return sb()+'<div class="scr-body" style="padding-top:0"><div class="pw-hero"><button class="pw-x" data-act="x">'+SV('<path d="M18 6 6 18M6 6l12 12"/>',2.6)+'</button><img src="img/'+(c.sex==='m'?'anat-m':'anat-f')+'.png" alt=""></div>'+
+   '<div class="pw-eb" data-hl="eb">FITIFY PRO</div><h2 class="pw-h" data-hl="head">'+headTxt(i)+'</h2>'+
+   '<div class="pw-chip"><span>'+chipTxt(i)+'</span></div>'+
+   '<div class="stars"><b>4.8</b><i>★</i><span>150.000+ reviews</span></div>'+
+   '<div class="plans3" data-hl="plans">'+plan3(c,'m','plan')+plan3(c,'y','plan')+plan3(c,'q','plan')+'</div>'+
+   '<p class="sub-t">Join over 20 million users and get full access to carefully selected professional workout plans personalized for you.</p>'+REV+
+   '<div class="legal">Payment is charged to your Apple Account. Your subscription renews automatically unless cancelled at least 24 hours before the end of the period. <a>Terms of Use</a> · <a>Privacy Policy</a> · <a>Restore</a></div></div>'+
+   '<div class="scr-foot sep"><button class="x-btn" data-act="buy">Get Started</button><p class="fcap">'+PL[c.plan].price+' · auto-renews, cancel anytime</p></div>';
+}
+/* Today: the paywall as it ships, plans in a sheet after Continue */
+function scrToday(i){
+  var c=COL[i];
+  return sb()+'<div class="scr-body" style="padding-top:0"><div class="pw-hero"><button class="pw-x" data-act="tx">'+SV('<path d="M18 6 6 18M6 6l12 12"/>',2.6)+'</button><img src="img/anat-f.png" alt=""></div>'+
+   '<h2 class="pw-h">Smarter workouts.<br>Better results!</h2><p class="sub-t">Join over 20 million users and get full access to carefully selected professional workout plans personalized for you.</p>'+
+   '<div class="used">Used by millions, personalized for you</div><div class="stars"><b>4.8</b><i>★</i><span>150.000+ reviews</span></div>'+REV+
+   '<div class="revs" style="margin-top:8px"><div class="rv"><b>Mary W.</b><i>★★★★★</i><p>I wish I had found Fitify earlier, this was the best investment.</p></div><div class="rv"><b>Carol M.</b><i>★★★★★</i><p>Really efficient and fun training.</p></div></div>'+
+   '<div class="cap-today">Reached after the rating prompt, Sign Up and photo access.<br>Same headline for every goal and every ad.</div></div>'+
+   '<div class="scr-foot"><button class="x-btn" data-act="tsheet">Continue</button></div>'+
+   '<div class="dim'+(c.sheet?' on':'')+'" data-act="tclose"></div><div class="sheet'+(c.sheet?' on':'')+'"><h3>Choose your plan</h3><p>Select the duration of your membership</p><div class="plans3">'+plan3(c,'m','tplan')+plan3(c,'y','tplan')+plan3(c,'q','tplan')+'</div><button class="x-btn" style="margin-top:16px" data-act="tbuy">Get Started</button></div>';
+}
+/* My Plan: where the X lands, and where reminders and Apple Health are asked now */
+function scrHome(i){
+  var c=COL[i], wk=weeks(c);
+  return sb()+'<div class="hm-h"><b>Week 1 <em>of '+wk[1]+'</em></b>'+SV('<path d="M4 6h16M4 12h16M4 18h10"/>')+'</div><div class="scr-body">'+
+   '<div class="days"><div class="day on"><img src="img/'+(c.sex==='m'?'anat-m':'anat-f')+'.png" alt=""><div><b>Day 1</b><small>'+(PH[i].src==='asa'?'Kettlebell · 15 min':(c.focus[0]+' · 15 min'))+'</small></div></div><div class="day"><img src="img/ad-2.jpg" alt="" style="object-fit:cover"><div><b>Day 2</b><small>Tabata · 12 min</small></div></div><div class="day"><img src="img/ad-3.jpg" alt="" style="object-fit:cover"><div><b>Day 3</b><small>Recovery · Stretching</small></div></div></div>'+
+   '<div data-hl="perm" style="border-radius:12px"><div class="perm-k">Now that your plan is set</div>'+
+   '<div class="perm"><div><b>Reminders</b><small>Build a habit and never miss your workout day!</small></div><button class="tgl'+(c.rem?' on':'')+'" data-act="rem"></button></div>'+
+   '<div class="perm"><div><b>Connect Apple Health</b><small>Get an even more accurate plan.</small></div><button class="cn" data-act="health">Connect</button></div>'+
+   '<div class="perm"><div><b>How did you hear about Fitify?</b><small>App Store, TV, Instagram, TikTok…</small></div><button class="cn" style="background:var(--x-pill);color:var(--x-ink)" data-act="survey">Answer</button></div></div></div>'+
+   '<div class="tabbar"><div class="on">'+SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>')+'My Plan</div><div>'+SV('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')+'Workouts</div><div>'+SV('<path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>')+'Food</div><div>'+SV('<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/>')+'Mind</div><div>'+SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')+'Profile</div></div>';
+}
+
+/* which screen each phone shows for a step */
+var FLOW=['arrive','attsys','gender','weight','goal','target','real','load','plan','pw','home'];
+function stepScr(st){ return st==='att'?'attsys':st; }
+function phoneHTML(i){
+  var s=COL[i].scr, inner;
+  if(s==='arrive') inner=scrArrive(i); else if(s==='attsys') inner=scrGender(i,1); else if(s==='gender') inner=scrGender(i,0);
+  else if(s==='weight') inner=scrWeight(i); else if(s==='goal') inner=scrGoal(i); else if(s==='target') inner=scrTarget(i); else if(s==='real') inner=scrReal(i);
+  else if(s==='load') inner=scrLoad(i); else if(s==='plan') inner=scrPlan(i); else if(s==='today') inner=scrToday(i); else if(s==='home') inner=scrHome(i); else inner=scrPW(i);
+  if(s==='plan') inner=inner.replace('<div class="scr-foot">','<div class="scr-foot"><div class="nextn" data-hl="next">Next: your plan’s price. Your account comes after.</div>');
+  return '<div class="phone'+(G.theme==='dark'?' dk':'')+'"><section class="scr" data-s="'+s+'">'+inner+'<div class="toast"></div></section></div>';
+}
+function drawCol(i,keep){
+  var box=$('#trio .tcol[data-i="'+i+'"] .pbox'); if(!box) return;
+  var ph=box.querySelector('.phone'), b=box.querySelector('.scr-body'), y=b?b.scrollTop:0;
+  var tmp=document.createElement('div'); tmp.innerHTML=phoneHTML(i);
+  if(ph) box.replaceChild(tmp.firstChild,ph); else box.insertBefore(tmp.firstChild,box.firstChild);
+  if(keep){ var nb=box.querySelector('.scr-body'); if(nb) nb.scrollTop=y; }
+  var wh=box.querySelector('[data-wh]'); if(wh) wireWheel(i,wh);
+  if(COL[i].scr==='load') runLoad(i);
+}
+function wireWheel(i,wh){
+  var c=COL[i], H=66; wh.scrollTop=(c.w-40)*H; var t;
+  wh.addEventListener('scroll',function(){
+    var k=Math.round(wh.scrollTop/H), v=Math.min(160,Math.max(40,40+k));
+    $$('.v',wh).forEach(function(d,j){ d.classList.toggle('on',j===k); });
+    if(v!==c.w){ c.w=v; if(c.tw>=c.w&&c.goal==='lose') c.tw=c.w-1; var b=(c.w/Math.pow(c.h/100,2)).toFixed(1), e=wh.closest('.scr').querySelector('[data-bmi]'); if(e) e.innerHTML='Your <em>BMI of '+b+(b<=25?' is considered healthy.':' is above the healthy range.')+'</em> We’ll keep monitoring your BMI to tailor the program to your needs.'; pill(i); }
+  },{passive:true});
+}
+function go(i,s){ var c=COL[i]; clearTimeout(c.lt); c.scr=s; if(s==='load') c.ld=0; drawCol(i); }
+function back(i){ var k=FLOW.indexOf(COL[i].scr); if(k>1) go(i,FLOW[k-1===1?2:k-1]); }
+function runLoad(i){
+  var c=COL[i], n=loadLines(i).length, k=walk.on?0.5:1, C=2*Math.PI*66;
+  clearTimeout(c.lt);
+  c.lt=setTimeout(function step(){
+    if(c.scr!=='load') return;
+    if(c.ld<n){ c.ld++; var box=$('#trio .tcol[data-i="'+i+'"]'), pc=Math.round(100*c.ld/n);
+      $$('.ld-list div',box).forEach(function(d,j){ d.classList.toggle('ok',j<c.ld); });
+      var a=$('[data-arc]',box); if(a) a.setAttribute('stroke-dasharray',(C*pc/100).toFixed(1)+' '+C.toFixed(1)); var p=$('[data-pc]',box); if(p) p.textContent=pc+'%';
+      c.lt=setTimeout(step,620*k); }
+    else { c.lt=setTimeout(function(){ if(c.scr==='load') go(i,'plan'); },600*k); }
+  },420*k);
+}
+function pillText(i){ var c=COL[i], s=PH[i].src; var g=c.goal==='toned'?'Get toned':kg(c.w,c)+' → '+kg(c.tw,c); return (s==='asa'?'Search “kettlebell” · ':'')+c.name+' · '+g; }
+function pill(i){ var e=$('#trio .tcol[data-i="'+i+'"] .apill .tx'); if(e) e.textContent=pillText(i); }
+function renderTrio(){
+  $('#trio').innerHTML=PH.map(function(p,i){
+    return '<div class="tcol" data-i="'+i+'" style="--ring:'+p.ring+'"><div class="apill"><span class="mt" style="background:'+(p.src==='admob'?'#34A853':p.ring)+'">'+p.mt+'</span><span class="tx">'+pillText(i)+'</span></div><div class="pbox"><i class="finger"></i></div><div class="tlab"><b>'+p.lab[0]+'</b><span>'+p.lab[1]+'</span></div></div>';
+  }).join('');
+  PH.forEach(function(p,i){ drawCol(i); });
+}
+function paintSteps(){ $$('#steps button').forEach(function(b){ b.classList.toggle('on',b.dataset.st===G.step); }); $('#stcap').innerHTML=TCAP[G.step]||''; $$('#trio .tcol').forEach(function(t){ t.classList.toggle('ring',G.step!=='today'); }); }
+function setStep(st){ G.step=st; PH.forEach(function(p,i){ initCol(i); COL[i].scr=stepScr(st); }); paintSteps(); PH.forEach(function(p,i){ clearTimeout(COL[i].lt); drawCol(i); pill(i); }); }
+function toast(i,m){ var e=$('#trio .tcol[data-i="'+i+'"] .toast'); if(!e) return; e.textContent=m; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },1900); }
+
+/* taps inside a phone change only that phone */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]'); if(!t) return; var col=t.closest('.tcol'); if(!col) return;
+  var i=+col.dataset.i, c=COL[i], a=t.dataset.act;
+  if(a==='install') go(i,'attsys');
+  else if(a==='attok'||a==='attno') go(i,'gender');
+  else if(a==='login') toast(i,'Log in opens here');
+  else if(a==='sex'){ c.sex=t.dataset.v==='m'?'m':'f'; drawCol(i,true); setTimeout(function(){ go(i,'weight'); },220); }
+  else if(a==='back') back(i);
+  else if(a==='unit'){ c.unit=t.dataset.v; drawCol(i); pill(i); }
+  else if(a==='wnext') go(i,'goal');
+  else if(a==='goal'){ c.goal=t.dataset.v; drawCol(i,true); pill(i); setTimeout(function(){ go(i,'target'); },220); }
+  else if(a==='tw'){ c.tw=Math.max(35,Math.min(c.goal==='lose'?c.w-1:c.w+10,c.tw+(+t.dataset.v))); drawCol(i,true); pill(i); }
+  else if(a==='tnext') go(i,'real');
+  else if(a==='rnext') go(i,'load');
+  else if(a==='pnext') go(i,'pw');
+  else if(a==='plan'){ c.plan=t.dataset.p; drawCol(i,true); }
+  else if(a==='buy') toast(i,'Apple’s purchase sheet opens here. Account next.');
+  else if(a==='x'){ go(i,'home'); toast(i,'Closed straight into the app. No second paywall.'); }
+  else if(a==='tsheet'){ c.sheet=1; $('.sheet',col).classList.add('on'); $('.dim',col).classList.add('on'); }
+  else if(a==='tclose'){ c.sheet=0; $('.sheet',col).classList.remove('on'); $('.dim',col).classList.remove('on'); }
+  else if(a==='tplan'){ c.plan=t.dataset.p; $$('.sheet .p3',col).forEach(function(b){ b.classList.toggle('on',b.dataset.p===c.plan); }); }
+  else if(a==='tbuy') toast(i,'Apple’s purchase sheet opens here');
+  else if(a==='tx') toast(i,'Today the X closes the paywall');
+  else if(a==='rem'){ c.rem=!c.rem; t.classList.toggle('on',c.rem); if(c.rem) toast(i,'iOS asks for notifications here'); }
+  else if(a==='health') toast(i,'The Apple Health sheet opens here');
+  else if(a==='survey') toast(i,'Your survey opens here');
+});
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth; if(w<300) w=Math.max(w,(screen&&screen.width)||390,320); var sc=w>=1240?0.8:w>=900?(w-160)/(3*390):(w-48)/390; sc=Math.min(0.8,Math.max(0.42,sc)); $('#trio').style.setProperty('--sc',sc.toFixed(3)); }
+
+/* ---- idea cards and list ---- */
+function ideaRow(d){ return '<div class="row"><span class="out">'+d.o+(d.u?' <small>'+d.u+'</small>':'')+'</span><span class="see">See it on the phones →</span></div>'; }
+$('#ideas').innerHTML=IDEAS.map(function(d,i){ return '<div class="idea" data-idea="'+i+'"><div class="n">Idea '+(i+1)+' of 5</div><h3>'+d.t+'</h3><p>'+d.p+'</p>'+ideaRow(d)+'<div class="kept">'+d.kept+'</div></div>'; }).join('');
+$('#list').innerHTML=IDEAS.map(function(d,i){ return '<div class="it" data-idea="'+i+'"><div class="em">0'+(i+1)+'</div><div><h3>'+d.t+'</h3><p>'+d.p+'</p>'+ideaRow(d)+'</div></div>'; }).join('');
+function showIdea(n){
+  var d=IDEAS[n]; stopWalk(); showView('pw'); setStep(d.st);
+  setTimeout(function(){
+    $('#trio').scrollIntoView({behavior:'smooth',block:'start'});
+    $$('#trio [data-hl="'+d.hl+'"]').forEach(function(el){
+      var b=el.closest('.scr-body'); if(b) b.scrollTop=Math.max(0,el.offsetTop-160);
+      el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+    });
+  },120);
+}
+document.addEventListener('click',function(e){ var c=e.target.closest('[data-idea]'); if(c) showIdea(+c.dataset.idea); });
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-adgo]'); if(!b) return; var n=b.dataset.adgo; stopWalk(); showView('pw'); setStep('arrive');
+  setTimeout(function(){ var col=$('#trio .tcol[data-i="'+n+'"]'); col.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); var p=col.querySelector('.phone'); p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); },100); });
+
+/* ---- views ---- */
+function showView(v){ $$('.view').forEach(function(x){ x.classList.remove('on'); }); $('#view-'+v).classList.add('on'); $$('.tabs button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===v); });
+  if(v!=='pw') stopWalk();
+  var q=new URLSearchParams(location.search); q.delete('open'); if(v==='pw') q.set('view','proto'); else q.delete('view'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')); scrollTo(0,0); fit(); }
+$$('.tabs button').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.v); }); });
+$$('[data-open]').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.open); }); });
+$$('#steps button').forEach(function(b){ b.addEventListener('click',function(){ stopWalk(); setStep(b.dataset.st); }); });
+$$('#theme button').forEach(function(b){ b.addEventListener('click',function(){ G.theme=b.dataset.th; $$('#theme button').forEach(function(x){ x.classList.toggle('on',x===b); }); $$('#trio .phone').forEach(function(p){ p.classList.toggle('dk',G.theme==='dark'); }); }); });
+
+/* ---- the 30-second walkthrough: drives the real phones ---- */
+var walk={on:false,tok:0};
+function wait(ms,tk){ return new Promise(function(res,rej){ setTimeout(function(){ tk===walk.tok?res():rej('stop'); },ms); }); }
+function cap(t,p){ $('#dtx').textContent=t; $('#dpr').style.width=p+'%'; }
+async function tap(i,sel,tk){
+  var col=$('#trio .tcol[data-i="'+i+'"]'), box=$('.pbox',col), el=$(sel,box), f=$('.finger',box); if(!el) return;
+  var b=box.getBoundingClientRect(), r=el.getBoundingClientRect();
+  f.classList.add('on'); f.style.left=(r.left-b.left+r.width/2)+'px'; f.style.top=(r.top-b.top+r.height/2)+'px';
+  await wait(380,tk); f.classList.add('press'); await wait(120,tk); f.classList.remove('press'); el.click(); await wait(160,tk);
+}
+function all(s){ PH.forEach(function(p,i){ if(i!==1) go(i,s); }); }
+async function scrollIn(i,sel,to,tk){ var box=$('#trio .tcol[data-i="'+i+'"] .pbox'), b=$(sel,box); if(!b) return; var fr=b.scrollTop, t0=performance.now(); while(true){ var k=Math.min(1,(performance.now()-t0)/600); b.scrollTop=fr+(to-fr)*(1-Math.pow(1-k,3)); if(k>=1) break; await wait(16,tk); } }
+async function startWalk(){
+  stopWalk(); var tk=++walk.tok; walk.on=true; showView('pw'); $('#dcap').classList.add('on'); $('#wt').classList.add('on'); $('#wt').textContent='■ Stop walkthrough';
+  var t0=performance.now();
+  try{
+    setStep('arrive'); $('#trio').scrollIntoView({behavior:'smooth',block:'center'});
+    cap('Three installs: from your Meta ad, your AdMob ad and an Apple Ads search.',5); await wait(1600,tk);
+    await tap(1,'[data-act=install]',tk); all('attsys');
+    cap('Your tracking prompt stays on the very first screen.',14); await wait(900,tk);
+    await tap(1,'[data-act=attok]',tk); all('gender'); await wait(500,tk);
+    cap('“What’s your gender?”, untouched.',22); await tap(1,'[data-v=f]',tk); all('weight'); await wait(600,tk);
+    cap('Your weight picker, working. The BMI line follows.',32);
+    PH.forEach(function(p,i){ var wh=$('#trio .tcol[data-i="'+i+'"] [data-wh]'); if(wh) wh.scrollTo({top:wh.scrollTop+66*2,behavior:'smooth'}); }); await wait(1200,tk);
+    await tap(1,'[data-act=wnext]',tk); all('goal'); await wait(500,tk);
+    await tap(1,'[data-v=toned]',tk); all('target'); await wait(500,tk);
+    cap('Target set, then your own “very realistic” screen.',44); await tap(1,'[data-v="-1"]',tk); await wait(300,tk);
+    await tap(1,'[data-act=tnext]',tk); all('real'); await wait(1100,tk);
+    await tap(1,'[data-act=rnext]',tk); all('load');
+    cap('The loader reads their weights, weeks and workouts back.',56); await wait(2600,tk);
+    PH.forEach(function(p,i){ if(COL[i].scr!=='plan') go(i,'plan'); });
+    cap('Your plan card, then straight to the price. No Sign Up in between.',68); await wait(1500,tk);
+    await tap(1,'[data-act=pnext]',tk); all('pw');
+    cap('Fitify Pro names the plan they just built.',78); await wait(1800,tk);
+    await Promise.all(PH.map(function(p,i){ return scrollIn(i,'.scr-body',140,tk); }));
+    cap('Your three plans on the paywall itself, 12 Months picked.',88); await tap(1,'[data-p=q]',tk); await wait(500,tk); await tap(1,'[data-p=y]',tk); await wait(900,tk);
+    await Promise.all(PH.map(function(p,i){ return scrollIn(i,'.scr-body',0,tk); }));
+    cap('The X goes straight into the app. No second paywall.',96); await tap(1,'[data-act=x]',tk); PH.forEach(function(p,i){ if(i!==1) go(i,'home'); }); await wait(1800,tk);
+    cap('That’s the flow. Tap any phone to try it yourself.',100); console.log('walkthrough ms',Math.round(performance.now()-t0));
+    await wait(1400,tk); stopWalk(); setStep('pw');
+  }catch(e){}
+}
+function stopWalk(){ if(!walk.on) return; walk.on=false; walk.tok++; $('#dcap').classList.remove('on'); $('#wt').classList.remove('on'); $('#wt').textContent='▶ 30-second walkthrough'; $$('.finger').forEach(function(f){ f.classList.remove('on'); }); }
+$$('[data-walk]').forEach(function(b){ b.addEventListener('click',function(){ if(walk.on&&b.id==='wt'){ stopWalk(); return; } startWalk(); }); });
+document.addEventListener('pointerdown',function(e){ if(!walk.on||!e.isTrusted) return; if(e.target.closest('#wt')) return; if(e.target.closest('#trio,#steps,#theme,.tabs,.nav')) stopWalk(); },true);
+
+/* hero: the weight bubbles from your Meta ad, rising */
+(function(){ var v=['50 kg','55 kg','60 kg','65 kg','70 kg','75 kg','80 kg','85 kg','90+','95 kg','60 kg','70 kg'], h='';
+  v.forEach(function(t,k){ h+='<span style="left:'+((k*37)%96)+'%;animation-duration:'+(16+(k*5)%12)+'s;animation-delay:-'+((k*3.3)%16).toFixed(1)+'s;transform:scale('+(0.7+(k%4)*0.15)+')">'+t+'</span>'; }); $('#bubbles').innerHTML=h; })();
+
+PH.forEach(function(p,i){ COL[i].scr=stepScr(G.step); });
+renderTrio(); fit(); paintSteps(); addEventListener('resize',fit); addEventListener('load',fit); addEventListener('pageshow',fit); if(window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);
+(function(){ var q=new URLSearchParams(location.search); if(q.get('view')==='proto'||q.get('open')==='proto') showView('pw'); if(q.get('step')) setStep(q.get('step')); })();
+</script>
+<script>
+/* GitHub Pages lets browsers keep this page for 10 minutes; if a newer build is live, reload onto it */
+var BUILD='f1';
+fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(h){
+  var m=h.match(/var BUILD='([^']+)'/); if(m && m[1]!==BUILD){ var q=new URLSearchParams(location.search); q.set('v',m[1]); location.replace(location.pathname+'?'+q.toString()); }
+}).catch(function(){});
+</script>
+</body>
+</html>
